@@ -1675,7 +1675,7 @@ Brankas.siap.then(function(){
    Yang disinkronkan = isi yang sama dengan tombol Backup (Absensi, LKB, Katrol). */
 var Awan=(function(){
   var BAWAAN={apiKey:'AIzaSyDgfcF_LMmKXIqHOG6h8i3t58C5NTXApp0',projectId:'guru-terpadu'}; // boleh diisi di sini, atau lewat tombol Akun > Pengaturan Firebase
-  var K_CFG='awan_cfg',K_SESI='awan_sesi',K_LAST='awan_last',K_LEWATI='awan_lewati';
+  var K_CFG='awan_cfg',K_SESI='awan_sesi',K_LAST='awan_last',K_LEWATI='awan_lewati',K_AUTO='awan_auto',JEDA=5000;
   var sesi=null,last=null,status='keluar',pesanStatus='',timer=null,sedang=false,siap=false,diberitahu=null,mem={};
 
   /* ---------- penyimpanan kecil (aman bila localStorage diblokir) ---------- */
@@ -1689,6 +1689,7 @@ var Awan=(function(){
     try{last=JSON.parse(baca(K_LAST))}catch(e){last=null}}
   function simpanLast(o){last=o;simp(K_LAST,JSON.stringify(o))}
   function tunggu(ms){return new Promise(function(r){setTimeout(r,ms)})}
+  function otomatis(){return baca(K_AUTO)!=='0'} // bawaan: HIDUP
 
   /* ---------- HTTP ---------- */
   async function panggil(url,opsi){
@@ -1805,6 +1806,7 @@ var Awan=(function(){
   async function sinkron(opsi){
     opsi=opsi||{};
     if(!sesi||!cfg()||sedang)return;
+    if(!opsi.manual&&!opsi.mulai&&!otomatis())return;
     sedang=true;setStatus('sinkron');
     try{
       var meta=await ambilMeta(),lokal=await Brankas.cadangan(),s=Brankas.sidik(lokal),kos=Brankas.kosong(lokal);
@@ -1845,13 +1847,16 @@ var Awan=(function(){
 
   /* ---------- sinkron otomatis saat data berubah (dipanggil dari Brankas.periksa) ---------- */
   function pantau(d,s){
-    if(!sesi||!siap||sedang||!cfg())return;
+    if(!sesi||!siap||sedang||!cfg()||!otomatis())return;
     if(last&&last.uid===sesi.uid&&s===last.sidik){clearTimeout(timer);timer=null;return}
+    if(status==='baru'||status==='galat'||status==='luring')return; // konflik/gagal: ditangani tombol manual atau percobaan ulang berkala
     if(Brankas.kosong(d)||timer)return;
-    timer=setTimeout(function(){timer=null;sinkron({})},20000)}
+    timer=setTimeout(function(){timer=null;sinkron({})},JEDA)}
   setInterval(function(){if(sesi&&(status==='luring'||status==='galat')&&!document.hidden)sinkron({})},60000);
   setInterval(function(){if(sesi&&status==='ok'&&!document.hidden)sinkron({})},300000);
   addEventListener('online',function(){if(sesi)sinkron({})});
+  document.addEventListener('visibilitychange',function(){ // saat aplikasi ditinggalkan, kirim perubahan yang tertunda
+    if(document.hidden&&sesi&&siap&&status==='ok'){clearTimeout(timer);timer=null;setTimeout(function(){sinkron({})},300)}});
 
   /* ---------- tampilan ---------- */
   function tampil(){
@@ -1935,6 +1940,16 @@ var Awan=(function(){
     k.kt.appendChild(st);
     var daf=el('div');daf.className='bk-pilihan';
     daf.appendChild(opsiBtn('☁️','Sinkronkan sekarang','Kirim perubahan ke cloud, atau ambil bila cloud lebih baru.',function(){k.tutup();sinkron({manual:true})}));
+    var sk=opsiBtn('','','',function(){
+      var baru=!otomatis();simp(K_AUTO,baru?'1':'0');isiSaklar();
+      if(baru){Brankas.toast('🔄 Sinkron otomatis HIDUP. Perubahan data dikirim ke cloud otomatis.');setTimeout(function(){sinkron({})},300)}
+      else{clearTimeout(timer);timer=null;Brankas.toast('Sinkron otomatis MATI. Gunakan "Sinkronkan sekarang" untuk mengirim.')}});
+    function isiSaklar(){var on=otomatis();
+      sk.querySelector('i').textContent=on?'🔄':'⏸️';
+      sk.querySelector('b').textContent='Sinkron otomatis: '+(on?'HIDUP':'MATI');
+      sk.querySelector('small').textContent=on?'Setiap perubahan data langsung dikirim ke cloud. Ketuk untuk mematikan.'
+        :'Perubahan hanya dikirim bila Anda menekan "Sinkronkan sekarang". Ketuk untuk mengaktifkan.'}
+    isiSaklar();daf.appendChild(sk);
     daf.appendChild(opsiBtn('⬆️','Simpan data perangkat ini ke cloud','Menimpa data di cloud dengan data di perangkat ini.',async function(){
       k.tutup();
       var y=await Brankas.pilih('Timpa data cloud?','Data di cloud akan diganti dengan data di perangkat ini.',['Ya, timpa','Batal']);if(y!==0)return;
@@ -1953,9 +1968,6 @@ var Awan=(function(){
     daf.appendChild(opsiBtn('⚙️','Pengaturan Firebase','Ubah API key / Project ID dan lihat aturan Firestore.',function(){k.tutup();dialogFirebase(bukaAkun)}));
     k.kt.appendChild(daf);
     var ak=el('div');ak.className='bk-aksi';
-    ak.appendChild(tombol('Keluar akun',false,async function(){
-      var y=await Brankas.pilih('Keluar dari akun?','Data di perangkat ini tetap ada. Sinkronisasi ke cloud berhenti sampai Anda masuk lagi.',['Keluar','Batal']);
-      if(y===0){k.tutup();keluar();Brankas.toast('Anda sudah keluar.')}}));
     ak.appendChild(tombol('Tutup',true,function(){k.tutup()}));
     k.kt.appendChild(ak);
     k.lt.addEventListener('click',function(ev){if(ev.target===k.lt)k.tutup()});
