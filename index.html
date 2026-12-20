@@ -97,6 +97,7 @@ body.animasi header{-webkit-backdrop-filter:none;backdrop-filter:none;transition
   <button id="bkSuite" class="aksiSuite" type="button" title="Unduh cadangan semua data (Absensi, LKB, Katrol) ke file .json"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>Backup</span></button>
   <button id="pulihSuite" class="aksiSuite" type="button" title="Pulihkan semua data dari file backup (.json)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><span>Pulihkan</span></button>
   <button id="awanSuite" class="aksiSuite" type="button" title="Akun & cloud"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/></svg><span>Akun</span></button>
+  <button id="keluarSuite" class="aksiSuite" type="button" title="Keluar dari akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Keluar</span></button>
   <button id="fontSuite" class="aksiSuite" type="button" title="Jenis font dan ukuran huruf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19L8 6l5 13M5 14h6M15 19l3.5-8L22 19M16.2 16.5h4.6"/></svg>Font</button>
   <button id="efekSuite" class="aksiSuite" type="button" title="Efek geser antar aplikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="11" height="14" rx="2"/><path d="M17 8l4 4-4 4"/></svg>Efek</button>
   <input type="file" id="berkasPulih" accept=".json,application/json" hidden>
@@ -1726,7 +1727,8 @@ var Awan=(function(){
        body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(sesi.refreshToken)});
     sesi.idToken=j.id_token;sesi.refreshToken=j.refresh_token||sesi.refreshToken;
     sesi.exp=Date.now()+(+j.expires_in||3600)*1000-60000;simp(K_SESI,JSON.stringify(sesi));return sesi.idToken}
-  function keluar(){sesi=null;hapus(K_SESI);clearTimeout(timer);timer=null;status='keluar';pesanStatus='';tampil()}
+  function keluar(){sesi=null;hapus(K_SESI);clearTimeout(timer);timer=null;status='keluar';pesanStatus='';tampil();
+    setTimeout(function(){layarMasuk().then(function(ok){if(ok)sinkron({mulai:true})})},0)}
 
   /* ---------- Firestore ---------- */
   function dasar(){return 'https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(cfg().projectId)+'/databases/(default)/documents'}
@@ -1895,7 +1897,8 @@ var Awan=(function(){
     k.kt.appendChild(ak);document.body.appendChild(k.lt)}
 
   function layarMasuk(){return new Promise(function(res){
-    var k=kotak('Masuk ke Aplikasi Guru Terpadu',90);
+    if(document.querySelector('.bk-latar[data-gerbang]')){res(false);return}
+    var k=kotak('Masuk ke Aplikasi Guru Terpadu',90);k.lt.style.background='var(--bg)';k.lt.setAttribute('data-gerbang','1');
     k.kt.appendChild(el('p','margin:0 0 12px','Masuk dengan email agar data Absensi, LKB, dan Katrol tersimpan di cloud dan bisa dibuka di HP maupun komputer lain.'));
     var f=document.createElement('form');f.noValidate=true;
     var e=isian('Email','email','','username'),s=isian('Kata sandi','password','','current-password');
@@ -1919,7 +1922,6 @@ var Awan=(function(){
     f.onsubmit=function(ev){ev.preventDefault();kerja(false)};
     k.kt.appendChild(f);
     var bawah=el('div','display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)');
-    bawah.appendChild(tombol('Lanjut tanpa akun',false,function(){try{sessionStorage.setItem(K_LEWATI,'1')}catch(x){mem[K_LEWATI]='1'}k.tutup();res(false)},'border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 2px'));
     bawah.appendChild(tombol('Pengaturan Firebase',false,function(){k.tutup();dialogFirebase(function(){layarMasuk().then(res)})},'border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 2px'));
     k.kt.appendChild(bawah);document.body.appendChild(k.lt);setTimeout(function(){e.i.focus()},50)})}
 
@@ -1962,6 +1964,10 @@ var Awan=(function(){
   async function mulai(){
     muatLocal();tampil();
     var b=document.getElementById('awanSuite');if(b)b.onclick=bukaAkun;
+    var kb=document.getElementById('keluarSuite');
+    if(kb)kb.onclick=async function(){if(!sesi){return}
+      var y=await Brankas.pilih('Keluar dari akun?','Data di perangkat ini tetap ada. Anda harus masuk lagi untuk memakai aplikasi.',['Keluar','Batal']);
+      if(y===0){keluar();Brankas.toast('Anda sudah keluar.')}};
     if(!cfg())return;
     var lewati=null;try{lewati=sessionStorage.getItem(K_LEWATI)}catch(e){}if(!lewati)lewati=mem[K_LEWATI];
     if(!sesi&&!lewati){await layarMasuk()}
