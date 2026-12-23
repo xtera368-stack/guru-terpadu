@@ -145,7 +145,7 @@ body.dlg header,body.dlg #tombolMenu{opacity:0!important;visibility:hidden!impor
 main{overflow:hidden}
 .pane{contain:layout paint}
 /* aplikasi yang tidak tampil tetap digambar di belakang, supaya saat digeser tidak perlu digambar dari nol */
-.pane:not(.on):not(.trans){visibility:visible;opacity:.001;z-index:0;will-change:transform,opacity}
+
 .pane.trans{visibility:visible;opacity:1;transition:none;pointer-events:none;will-change:transform,opacity}
 /* selama animasi: matikan blur menu bawah (blur dihitung ulang tiap frame = penyebab berat) */
 body.animasi header{-webkit-backdrop-filter:none;backdrop-filter:none;transition:none;background:color-mix(in srgb,var(--bar) 90%,transparent)}
