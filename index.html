@@ -227,6 +227,9 @@ body.animasi header{-webkit-backdrop-filter:none;backdrop-filter:none;transition
   body.lsc main{margin-top:0;margin-right:52px}
   body.lsc.full main{margin-right:0}
 }
+
+/* Anti-kedip WebView (APK): matikan efek blur di atas halaman aplikasi */
+header,body.animasi header,#tombolMenu{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bar) 94%,transparent)!important}
 </style>
 </head>
 <body>
@@ -1939,7 +1942,7 @@ function pasangTanggal(doc){
   doc.addEventListener('keydown',function(e){var el=sasaran(e);if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tampil(el)}},true);
 }
 pasangTanggal(document);
-function kabari(w){var id='';try{id=w.name}catch(x){}try{w.postMessage({bkFull:menuSembunyi,bkOrientasi:modeApp(id)==='landscape'?'landscape':'portrait'},'*')}catch(x){}}
+function kabari(w){var id='';try{id=w.name}catch(x){}try{w.postMessage({bkFull:id==='katrol'||menuSembunyi,/* Katrol: tata letak tidak diubah saat menu dibuka (anti-kedip APK) */bkOrientasi:modeApp(id)==='landscape'?'landscape':'portrait'},'*')}catch(x){}}
 window.addEventListener('message',function(e){
   var d=e.data;if(!d||(d.bkUbahOrientasi!=='portrait'&&d.bkUbahOrientasi!=='landscape'))return;
   APPS.forEach(function(a){
