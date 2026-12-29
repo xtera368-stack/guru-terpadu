@@ -1291,6 +1291,83 @@ var m=document.createElement('style');m.textContent='@media screen{ /* semua ori
 var ada=false;setInterval(function(){try{if(parent.document.body.classList.contains('animasi'))return}catch(e){}var b=[].some.call(document.querySelectorAll('.modal-overlay,#mod,dialog[open]'),function(e){return e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'});if(b!==ada){ada=b;document.documentElement.classList.toggle('bk-dlg',b);parent.postMessage({bkJendela:b},'*')}},200);\
 if(s)s.remove()})();<\/script>";
 var BK_MAPEL="<script>(function(){var s0=document.currentScript;\nvar PA='Pendidikan Agama dan Budi Pekerti|Pendidikan Pancasila|Bahasa Indonesia|Matematika',AG=\"Al-Qur'an Hadis|Akidah Akhlak|Fikih\",KK='Koding dan Kecerdasan Artifisial',SB='Seni, Budaya, dan Prakarya|SBDP',\nT='Matematika Tingkat Lanjut|Sosiologi|Ekonomi|Geografi|Antropologi|Bahasa Indonesia Tingkat Lanjut|Bahasa Inggris Tingkat Lanjut|Bahasa Asing|Prakarya dan Kewirausahaan',\nMIPA='Fisika|Kimia|Biologi|Sosiologi|Ekonomi|Sejarah|Geografi|Bahasa Inggris|PJOK|Informatika|'+SB+'|'+KK+' (pilihan)';\nvar D={\nSD:{'':PA+'|IPAS (kelas 3-6)|PJOK|Seni dan Budaya|SBDP|Bahasa Inggris|'+KK+' (pilihan, kelas 5-6)','Muatan Lokal':'Bahasa Daerah|Bahasa Sunda|Seni Budaya Daerah|Pendidikan Lingkungan Hidup|Permainan Tradisional|Kerajinan Tangan Daerah'},\nMI:{'':AG+'|SKI (kelas 3-6)|Bahasa Arab|Pendidikan Pancasila|Bahasa Indonesia|Matematika|IPAS (kelas 3-6)|PJOK|Seni dan Budaya|SBDP|Bahasa Inggris|'+KK+' (pilihan, kelas 5-6)','Muatan Lokal':'Bahasa Daerah|Bahasa Sunda|BTQ|Tahfiz Juz 30|Praktik Ibadah|Arab Pegon'},\nSMP:{'':PA+'|IPA|IPS|Bahasa Inggris|PJOK|Informatika|'+SB+'|'+KK+' (pilihan)','Muatan Lokal':'Bahasa Daerah|Bahasa Sunda|Seni Budaya Daerah|Pendidikan Lingkungan Hidup|Keterampilan/Kerajinan Daerah|Pertanian atau Perikanan'},\nMTs:{'':AG+'|SKI|Bahasa Arab|Pendidikan Pancasila|Bahasa Indonesia|Matematika|IPA|IPS|Bahasa Inggris|PJOK|Informatika|'+SB+'|'+KK+' (pilihan)','Muatan Lokal':\"Bahasa Daerah|Bahasa Sunda|BTQ|Tahfiz Al-Qur'an|Praktik Ibadah|Kitab Kuning|Keterampilan Daerah\"},\nSMA:{'Kelas 10':PA+'|'+MIPA,'Kelas 11-12 Wajib':PA+'|Bahasa Inggris|PJOK|Sejarah|Seni dan Budaya|SBDP','Kelas 11-12 Pilihan':'Biologi|Kimia|Fisika|Informatika|'+T+'|'+KK,'Muatan Lokal':'Bahasa Daerah|Bahasa Sunda|Seni Budaya Daerah|Kewirausahaan Berbasis Potensi Daerah|Pariwisata Daerah|Pertanian, Perikanan, atau Kelautan'},\nMA:{'Kelas 10':AG+'|SKI|Bahasa Arab|Pendidikan Pancasila|Bahasa Indonesia|Matematika|'+MIPA,'Kelas 11-12 Wajib':AG+'|SKI|Bahasa Arab|Pendidikan Pancasila|Bahasa Indonesia|Matematika|Bahasa Inggris|PJOK|Sejarah|Seni dan Budaya|SBDP','Kelas 11-12 Pilihan':'Biologi|Kimia|Fisika|Informatika|'+T+'|'+KK+'|Ilmu Tafsir|Ilmu Hadis|Ushul Fikih','Muatan Lokal':\"Bahasa Daerah|Bahasa Sunda|Tahfiz Al-Qur'an|Kitab Kuning|Nahwu Sharaf|Ilmu Falak|Kewirausahaan Berbasis Potensi Daerah\"}};\nvar LAIN='Lainnya (ketik sendiri)';\nfunction level(){var e=document.getElementById('jenjang')||document.getElementById('level');return e?e.value:''}\nfunction isi(sel,lv,lainVal){var keys=lv.split('/').map(function(x){return x.trim()}).filter(function(k){return D[k]});if(!keys.length)keys=Object.keys(D);\n sel.textContent='';sel.add(new Option('-- Pilih Mata Pelajaran --',''));\n keys.forEach(function(k){Object.keys(D[k]).forEach(function(g){var o=document.createElement('optgroup');o.label=k+(g?' \u00b7 '+g:'');o.dataset.bk=1;D[k][g].split('|').forEach(function(n){o.appendChild(new Option(n,n.replace(/ \\((pilihan|kelas)[^)]*\\)/,'')))});sel.appendChild(o)})});\n sel.add(new Option(LAIN,lainVal));sel.dataset.lv=lv}\nfunction ada(sel,v){return [].some.call(sel.options,function(o){return o.value===v})}\nfunction kirim(e){e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}\nfunction pilihan(id,lainVal){var s=document.getElementById(id);if(!s||s.tagName!=='SELECT')return;var lv=level();if(lv==='PAUD')return;\n if(s.dataset.lv===lv&&ada(s,lainVal)&&s.querySelector('optgroup[data-bk]'))return;\n var ganti=(id==='mapel'||id==='subjectSelect')&&s.dataset.lv!==undefined&&s.dataset.lv!==lv,v=ganti?'':s.value;isi(s,lv,lainVal);s.value=v;if(v&&!ada(s,v)){var m=id==='mapel'&&document.getElementById('mapelLain');if(m){s.value=lainVal;m.value=v;kirim(s);kirim(m)}else{s.add(new Option(v,v),1);s.value=v}}\n if(s.selectedIndex<0)s.selectedIndex=0;if(ganti)kirim(s)}\nfunction kolom(i){if(!i.bkSel){var s=i.bkSel=document.createElement('select');s.className=i.className;s.setAttribute('aria-label','Mata pelajaran');s.style.width='100%';isi(s,'','__lain');i.before(s);i.bkLama=null;\n  s.onchange=function(){var l=s.value==='__lain';i.style.display=l?'':'none';i.value=l?'':s.value;i.bkLama=i.value;if(l)i.focus();else kirim(i)}}\n if(i.value!==i.bkLama&&document.activeElement!==i){var v=i.value;i.bkLama=v;var ok=!v||ada(i.bkSel,v);i.bkSel.value=ok?v:'__lain';i.style.display=ok?'none':''}}\nfunction jenjang(){var L=['SD','MI','SMP','MTs','SMA','MA'];['jenjang','level'].forEach(function(id){var s=document.getElementById(id);if(!s||s.tagName!=='SELECT'||s.bkJ)return;s.bkJ=1;\n var v=s.value,n=L.indexOf(v)>=0?v:/SMK|SMA/.test(v)?'SMA':/SMP/.test(v)?'SMP':'SD';s.textContent='';L.forEach(function(x){s.add(new Option(x,x))});s.value=n;if(n!==v)kirim(s)})}\nfunction jalan(){\n jenjang();\n pilihan('mapel','Lainnya');pilihan('subjectSelect','__lain');pilihan('nm_s','');\n document.querySelectorAll('input[id$=\"_mapel\"],input[data-f=\"mp\"],input[data-f=\"mapel\"]').forEach(kolom);\n var j=document.getElementById('jmp');if(j&&!j.bkSel){var s=j.bkSel=document.createElement('select');s.style.width='100%';isi(s,'','__lain');j.before(s);\n  s.onchange=function(){if(s.value==='__lain')j.focus();else if(s.value){var a=j.value.split(/[,;]/).map(function(x){return x.trim()}).filter(Boolean);if(a.indexOf(s.value)<0)a.push(s.value);j.value=a.join(', ');kirim(j)}s.value=''}}\n}\njalan();setInterval(jalan,400);if(s0)s0.remove()})();\n<\/script>";
+/* Menu atas tiap aplikasi: tahan sebentar lalu geser ke segala arah (posisinya diingat, sama untuk semua aplikasi) */
+function geserMenuAtas(){
+  var K='suite_posisi_menu_atas',B=document.body,SEL='.side,#menuBar,body>header:not(.top)';
+  var el=null,timer=0,aktif=false,angkat=false,x0,y0,dx,dy,blok=0,sentuh=0,pos=null;
+  var st=document.createElement('style');
+  st.textContent='@media screen{html body .side.bk-pp:not(#_):not(#__),html body #menuBar.bk-pp:not(#_),html body:not(.tutup)>header.bk-pp:not(#_):not(#__){left:var(--ppX)!important;top:var(--ppY)!important;right:auto!important;bottom:auto!important;min-height:0!important;max-height:var(--ppH)!important;overflow-y:auto!important}'
+    +'html body:not(.tutup)>header.bk-pp:not(#_):not(#__){transform:none}'
+    +'html body .bk-angkat:not(#_):not(#__){scale:1.04;opacity:.94;box-shadow:0 18px 44px rgba(0,0,0,.55)!important}'
+    +'.side,.side *,#menuBar,#menuBar *,body:not(.tutup)>header,body:not(.tutup)>header *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}';
+  document.head.appendChild(st);
+  function gudang(){try{return parent.localStorage}catch(e){return localStorage}}
+  function baca(){try{var p=JSON.parse(gudang().getItem(K));if(p&&isFinite(p.x)&&isFinite(p.y))pos=p}catch(e){}}
+  function jepit(v,m){return Math.max(4,Math.min(v,Math.max(4,m)))}
+  /* LKB memakai <header> sebagai menu hanya saat terbuka */
+  function cocok(p){return p&&!(p.tagName==='HEADER'&&(p.classList.contains('top')||B.classList.contains('tutup')))}
+  function bawah(){var h=document.documentElement.classList;return h.contains('gt-lanskap')&&!h.contains('bk-full')?66:8}
+  function ruang(p){var k=p.currentCSSZoom||1,w=p.offsetWidth*k||200;return{k:k,x:innerWidth-w-8,y:innerHeight-240-bawah()}}
+  function taruh(p){
+    if(!pos||!cocok(p))return;
+    p.classList.add('bk-pp');
+    var r=ruang(p),x=jepit(4+pos.x*r.x,4+r.x),y=jepit(4+pos.y*r.y,4+r.y);
+    p.style.setProperty('--ppX',x/r.k+'px');p.style.setProperty('--ppY',y/r.k+'px');
+    p.style.setProperty('--ppH',Math.max(240,innerHeight-y-bawah())/r.k+'px');
+  }
+  function semua(){baca();[].forEach.call(document.querySelectorAll(SEL),taruh)}
+  function mulai(target,x,y){
+    var p=target&&target.closest&&target.closest(SEL);
+    if(!cocok(p)||target.closest('input,select,textarea'))return false;
+    var r=p.getBoundingClientRect();
+    el=p;x0=x;y0=y;dx=x-r.left;dy=y-r.top;aktif=true;angkat=false;blok=0;
+    clearTimeout(timer);timer=setTimeout(function(){
+      angkat=true;el.classList.add('bk-angkat');if(navigator.vibrate)navigator.vibrate(30);
+    },350);
+    return true;
+  }
+  function gerak(x,y){
+    if(!aktif)return false;
+    if(!angkat){if(Math.hypot(x-x0,y-y0)>8){clearTimeout(timer);aktif=false}return false} /* digeser cepat = gulir biasa */
+    var r=ruang(el);
+    pos={x:r.x>0?(jepit(x-dx,4+r.x)-4)/r.x:0,y:r.y>0?(jepit(y-dy,4+r.y)-4)/r.y:0};
+    taruh(el);return true;
+  }
+  function selesai(){
+    clearTimeout(timer);aktif=false;
+    if(!angkat)return false;
+    angkat=false;blok=Date.now()+400;el.classList.remove('bk-angkat');
+    if(pos)try{gudang().setItem(K,JSON.stringify(pos))}catch(e){}
+    return true;
+  }
+  /* dipasang di window (tahap capture) agar saat menu diangkat, gulir & geser antar aplikasi tidak ikut jalan */
+  addEventListener('touchstart',function(e){
+    sentuh=Date.now();
+    if(e.touches.length!==1){selesai();return}
+    var t=e.touches[0];mulai(e.target,t.clientX,t.clientY);
+  },{capture:true,passive:true});
+  addEventListener('touchmove',function(e){
+    if(!aktif)return;
+    var t=e.touches[0];
+    if(gerak(t.clientX,t.clientY)){if(e.cancelable)e.preventDefault();e.stopPropagation()}
+  },{capture:true,passive:false});
+  ['touchend','touchcancel'].forEach(function(n){addEventListener(n,function(e){
+    sentuh=Date.now();
+    if(selesai()){if(e.cancelable)e.preventDefault();e.stopPropagation()}
+  },{capture:true,passive:false})});
+  function tikusGerak(e){gerak(e.clientX,e.clientY)}
+  function tikusLepas(){removeEventListener('mousemove',tikusGerak);removeEventListener('mouseup',tikusLepas);selesai()}
+  addEventListener('mousedown',function(e){
+    if(e.button||Date.now()-sentuh<800||!mulai(e.target,e.clientX,e.clientY))return;
+    addEventListener('mousemove',tikusGerak);addEventListener('mouseup',tikusLepas);
+  },true);
+  addEventListener('click',function(e){if(Date.now()<blok){e.stopImmediatePropagation();e.preventDefault()}},true);
+  addEventListener('contextmenu',function(e){var p=e.target.closest&&e.target.closest(SEL);if(cocok(p)&&!e.target.closest('input,textarea'))e.preventDefault()},true);
+  addEventListener('resize',semua);
+  new MutationObserver(semua).observe(B,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(semua).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  semua();
+}
 function htmlApp(a){
   var s=atob(a.b64.join('')),u=new Uint8Array(s.length);
   for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
@@ -1300,7 +1377,7 @@ function htmlApp(a){
   if(a.id==='bantuguru')h=h.replace('function buka(s){','function buka(s){'+KE);
   if(a.id==='soal')h=h.replace('function openPicker(s){','function openPicker(s){'+KE);
   if(i>=0){i=h.indexOf('>',i)+1;h=h.slice(0,i)+Brankas.awal(a.id)+h.slice(i)}else h=Brankas.awal(a.id)+h;
-  return h+(a.id==='katrol'?'':a.id==='lkb'?BK_MAPEL.split('|SBDP').join(''):BK_MAPEL)+BK_LAUNCH+(a.id==='lkb'?BK_LKB:'')+(a.id==='katrol'?'<style>@media screen{.sb-dot{animation:none!important}}</style>':'')+(a.id==='soal'?'<style>@media screen{html:not(.bk-full) .bottom{bottom:58px!important}html body{overflow:visible!important}}</style>':'')+((a.id==='bantuguru'||a.id==='soal')?'<style>@media screen{html body .side:not(#_):not(#__){border:1px solid var(--p,var(--aksen,var(--accent,#0f5c45)))!important}}</style><script>(function(){var b=document.body,f=function(){var t=!b.classList.contains("menu");if(b.classList.contains("tutup")!==t)b.classList.toggle("tutup",t)};f();new MutationObserver(f).observe(b,{attributes:true,attributeFilter:["class"]});var v=document.getElementById("font-vars");if(v)v.media="not all";var t=document.getElementById("fontBtn");if(t&&parent!==window&&parent.TampilanBuka)t.onclick=function(){parent.TampilanBuka(window.name)}})()<\/script>':'')+BK_GARIS+SISIP+BK_ORIEN;
+  return h+(a.id==='katrol'?'':a.id==='lkb'?BK_MAPEL.split('|SBDP').join(''):BK_MAPEL)+BK_LAUNCH+(a.id==='lkb'?BK_LKB:'')+'<script>('+geserMenuAtas+')()<\/script>'+(a.id==='katrol'?'<style>@media screen{.sb-dot{animation:none!important}}</style>':'')+(a.id==='soal'?'<style>@media screen{html:not(.bk-full) .bottom{bottom:58px!important}html body{overflow:visible!important}}</style>':'')+((a.id==='bantuguru'||a.id==='soal')?'<style>@media screen{html body .side:not(#_):not(#__){border:1px solid var(--p,var(--aksen,var(--accent,#0f5c45)))!important}}</style><script>(function(){var b=document.body,f=function(){var t=!b.classList.contains("menu");if(b.classList.contains("tutup")!==t)b.classList.toggle("tutup",t)};f();new MutationObserver(f).observe(b,{attributes:true,attributeFilter:["class"]});var v=document.getElementById("font-vars");if(v)v.media="not all";var t=document.getElementById("fontBtn");if(t&&parent!==window&&parent.TampilanBuka)t.onclick=function(){parent.TampilanBuka(window.name)}})()<\/script>':'')+BK_GARIS+SISIP+BK_ORIEN;
 }
 
 APPS.forEach(function(a){
