@@ -2584,6 +2584,27 @@ bt.onclick=function(){
     [['kaca','Efek tema kaca','🪟'],['polos','Efek tema ikon polos','⬜']].forEach(function(t){
       var k=opsi(t[2],t[1],'Sekarang: '+(TemaIkon.baca()===t[0]?'Aktif':'Tidak aktif'));k.onclick=function(){tema(t[0],t[1])};d.appendChild(k);
     });
+    var o=opsi('📱','Mode layar (Portrait / Landscape)','Sekarang: '+namaDari(LAYAR,layarSemua()));
+    if(!layarSemua())o.querySelector('small').textContent='Sekarang: berbeda tiap aplikasi';
+    o.onclick=layar;d.appendChild(o);
+  }
+  /* Mode layar untuk SEMUA aplikasi sekaligus; tombol di menu atas tiap aplikasi tetap bisa dipakai sesudahnya */
+  var LAYAR=[['portrait','Portrait','Semua aplikasi tegak','📱'],['landscape','Landscape','Semua aplikasi mendatar','🔄']];
+  function layarSemua(){
+    var m=APPS.map(function(a){return ORIEN[a.id]==='landscape'?'landscape':'portrait'});
+    return m.every(function(x){return x===m[0]})?m[0]:'';
+  }
+  function aturLayar(mode){
+    APPS.forEach(function(a){ORIEN[a.id]=mode});
+    try{localStorage.setItem('suite_orientasi',JSON.stringify(ORIEN))}catch(x){}
+    if(typeof GZ==='object'&&GZ.s>1)zReset(true);
+    APPS.forEach(function(a){
+      pakaiOrientasi(a.id);
+      var f=document.querySelector('#p-'+a.id+' iframe');if(f)kabari(f.contentWindow);
+    });
+  }
+  function layar(){
+    pilihan(halaman('Mode layar','Berlaku untuk semua aplikasi di Guru Terpadu.',true),LAYAR,layarSemua,aturLayar);
   }
   function tema(id,judul){
     pilihan(halaman(judul,'Hanya satu tema yang bisa aktif. Perubahan langsung terlihat.',true),
